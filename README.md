@@ -1,0 +1,1 @@
+Hi This is a html page which will help piano tuners to understand and based in the selected interval and level, tt will tell you which are the tests note, and which note to hear. There are Portuguese, spanish english languages and you may choose different octaves within the piano.
