@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5fa8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Teclado de testes de oitava</title>
+<style>
+/* Layout: teclado de 88 teclas no topo (rolável), tabela de testes abaixo; a tecla clicada vira a nota grave N1. */
+:root{--bg:#f6f7f9;--fg:#1b232c;--mut:#5c6874;--line:#d5dae0;--card:#fff;--acc:#1f5fa8;--cn:#c8372d;--x:#1f8a4c;--y:#1f5fa8;--wk:#fff;--bk:#222a33;--warn:#8a5a12;
+--sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--disp:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171d;--fg:#e3e8ee;--mut:#98a4b0;--line:#2b343e;--card:#1a2129;--acc:#6aa8ee;--cn:#ff7b6e;--x:#58c783;--y:#6aa8ee;--wk:#dfe4ea;--bk:#0b0e12;--warn:#e0b060;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12171d;--fg:#e3e8ee;--mut:#98a4b0;--line:#2b343e;--card:#1a2129;--acc:#6aa8ee;--cn:#ff7b6e;--x:#58c783;--y:#6aa8ee;--wk:#dfe4ea;--bk:#0b0e12;--warn:#e0b060;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans);padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:18px;min-width:0}
+h1{font:600 1.5rem/1.2 var(--disp);margin:0}
+p{margin:0}.mut{color:var(--mut);font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+.kbwrap{overflow-x:auto;padding-bottom:6px}
+.kb{position:relative;height:150px;touch-action:pan-x}
+.w,.b{position:absolute;top:0;cursor:pointer;border:1px solid var(--line);border-radius:0 0 4px 4px}
+.w{width:22px;height:140px;background:var(--wk);color:#444;font-size:9px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}
+.b{width:14px;height:88px;background:var(--bk);z-index:2;border-color:var(--bk)}
+.tag{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font:600 10px var(--sans);color:#fff;border-radius:3px;padding:1px 3px;pointer-events:none}
+.b .tag{bottom:6px}
+.sel{outline:2px solid var(--acc);outline-offset:-2px}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.btn{min-height:40px;font:600 13px var(--sans);border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:6px 10px;cursor:pointer}
+.btn:focus-visible,.w:focus-visible,.b:focus-visible,tr:focus-visible{outline:2px solid var(--acc)}
+.big{font:600 1.15rem var(--disp)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--mut);font-weight:600}
+tbody tr{cursor:pointer}tbody tr.on{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.r-larga{color:var(--x);font-weight:600}.r-estreita{color:var(--cn);font-weight:600}.r-pura{color:var(--acc);font-weight:600}.r-na{color:var(--mut)}
+.leg span{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.warn{color:var(--warn);font-size:13px}
+.ear{position:absolute;left:50%;transform:translateX(-50%);bottom:38px;width:18px;height:18px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
+.b .ear{bottom:26px}
+.ear svg,.ei svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ei{display:inline-flex;width:16px;height:16px;border-radius:50%;background:var(--acc);align-items:center;justify-content:center;vertical-align:-3px;margin-right:4px}
+.ei svg{width:10px;height:10px}
+select{min-height:40px;font:600 13px var(--sans);border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:6px 8px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+</style>
+<main>
+<div class="top"><h1 data-i="h1"></h1><label class="mut"><span data-i="lang"></span> <select id="lg" aria-label="Language"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option></select></label></div>
+<p class="mut" data-i="intro"></p>
+<section class="card">
+ <div class="row" style="margin-bottom:10px">
+  <span><span data-i="n1l"></span> <span class="big" id="n1">A3</span> <span class="mut" id="n1hz"></span></span>
+  <button class="btn" id="dn" data-i="dn"></button><button class="btn" id="up" data-i="up"></button><button class="btn" id="oc" data-i="oc"></button><button class="btn" id="od" data-i="od"></button>
+  <span class="leg mut"><span style="background:var(--cn)"></span><i data-i="lnt" style="font-style:normal"></i> &nbsp;<span style="background:var(--x)"></span>X &nbsp;<span style="background:var(--y)"></span>Y &nbsp;<span class="ei"><svg viewBox="0 0 24 24"><use href="#ear"/></svg></span><i data-i="lear" style="font-style:normal"></i></span>
+ </div>
+ <div class="kbwrap" id="wrap"><div class="kb" id="kb"></div></div>
+</section>
+<section class="card">
+ <div class="tw"><table><thead><tr><th data-i="h_t"></th><th data-i="h_n"></th><th data-i="h_cp"></th><th data-i="h_nt"></th><th data-i="h_x"></th><th data-i="h_y"></th><th data-i="h_bx"></th><th data-i="h_by"></th><th>X − Y</th><th data-i="h_r"></th></tr></thead><tbody id="tb"></tbody></table></div>
+ <div class="row" style="margin-top:12px"><button class="btn" id="px"></button><button class="btn" id="py"></button><span class="mut" id="msg"></span></div>
+</section>
+<p class="mut" data-i="rule"></p>
+<p class="warn" id="aviso"></p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="ear"><path d="M7 10a5 5 0 0 1 10 0c0 3-2.5 4-3.5 6s-1 4-3.5 4a3.5 3.5 0 0 1-3.5-3.5"/><path d="M10 10a2 2 0 0 1 4 0c0 1.2-1 1.6-1.4 2.6"/></g></defs></svg>
+</main>
+<script>
+const D=[[27.1644, 0.3422], [28.8121, 0.3249], [30.5567, 0.3078], [32.3785, 0.291], [34.3345, 0.2754], [36.4074, 0.259], [38.6042, 0.2418], [40.9318, 0.2245], [43.3973, 0.2089], [46.0106, 0.1918], [48.779, 0.1744], [51.7079, 0.1604], [54.8065, 0.1501], [58.0854, 0.1419], [61.5562, 0.1373], [65.1795, 0.1359], [69.0719, 0.1362], [73.1958, 0.137], [77.5653, 0.1378], [82.1959, 0.1374], [87.1059, 0.1332], [92.309, 0.1268], [97.8213, 0.1196], [103.6596, 0.1146], [109.8428, 0.1103], [116.3902, 0.1061], [123.3278, 0.1023], [130.5222, 0.2271], [138.315, 0.2161], [146.5716, 0.2059], [155.3196, 0.1962], [164.5873, 0.1877], [174.4058, 0.1806], [184.8043, 0.1767], [195.8186, 0.1755], [207.4885, 0.1761], [219.8479, 0.1805], [232.9341, 0.1892], [246.7993, 0.2017], [261.4899, 0.2171], [277.0548, 0.2363], [293.5463, 0.2602], [311.0194, 0.287], [329.5326, 0.3156], [349.1477, 0.3479], [369.9304, 0.3813], [391.9502, 0.4166], [415.2808, 0.4582], [440.0, 0.5032], [466.1805, 0.558], [493.9284, 0.6213], [523.3313, 0.6949], [554.4901, 0.7819], [587.5095, 0.887], [622.5018, 1.0006], [659.5728, 1.1277], [698.8582, 1.2679], [740.4786, 1.418], [784.58, 1.5764], [831.3707, 1.7194], [881.0272, 1.8246], [933.695, 1.9317], [989.5856, 2.0421], [1048.9045, 2.1513], [1111.3796, 2.5758], [1178.0669, 2.8122], [1248.7942, 3.0703], [1323.8242, 3.352], [1403.4337, 3.6596], [1487.8388, 3.9955], [1577.319, 4.3622], [1672.0272, 4.7625], [1772.0348, 5.1995], [1878.0478, 5.6767], [1990.4992, 6.1976], [2109.7373, 6.7664], [2239.2886, 7.3873], [2374.9111, 8.0653], [2518.8996, 8.8054], [2671.8119, 9.6135], [2834.2371, 10.4957], [3006.644, 11.4589], [3189.6316, 12.5105], [3383.5447, 13.6586], [3588.5639, 14.912], [3806.1553, 16.2805], [4037.2338, 17.7745], [4282.5423, 19.4057]]; // [f1 Hz, B ¢] para MIDI 21..108, curva calculada do testev411
+const SOL={pt:['Dó','Dó#','Ré','Ré#','Mi','Fá','Fá#','Sol','Sol#','Lá','Lá#','Si'],es:['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'],en:['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']};
+const L={
+pt:{h1:'Teclado de testes de oitava',lang:'Idioma',intro:'Clique em qualquer tecla para usá-la como nota grave (N1). A tabela recalcula os testes de oitava, quarta e quinta com o B medido e o alvo da curva do seu piano testev411. Clique numa linha para ver no teclado a nota-teste, as notas testadas e a nota que você deve ouvir.',n1l:'N1 escolhida:',dn:'◀ semitom',up:'semitom ▶',oc:'oitava ▲',od:'oitava ▼',lnt:'nota-teste',lear:'nota para ouvir',h_t:'Teste',h_n:'Nível',h_cp:'Ouvir (nota · Hz)',h_nt:'Nota-teste',h_x:'Intervalo X',h_y:'Intervalo Y',h_bx:'Bat. X',h_by:'Bat. Y',h_r:'Resultado',
+ oit:'Oitava',qua:'Quarta',qui:'Quinta',M:'maior',m:'menor',ord:'ª',ranking:'',larga:'larga',estreita:'estreita',pura:'pura',hfr:'agudo demais',out:'fora do teclado (a nota-teste ou a nota aguda passa de A0–C8)',pnt:'Ouvir NT + X',pny:'Ouvir NT + Y',hint:'Batimentos em bps (Hz). X menor que Y: larga. X maior que Y: estreita.',tocando:(a,b)=>`Tocando nota-teste ${a} com ${b} (5 s). Ouça o batimento na nota marcada com a orelha.`,
+ rule:'Regra: toque a nota-teste com X e depois com Y. Os dois batimentos acontecem no mesmo parcial da nota-teste, que soa na altura marcada com a orelha. O mais lento está mais perto dela. X mais lento que Y: o intervalo testado está largo (nota aguda acima do puro). X mais rápido: estreito. Iguais: puro. Os números supõem a nota-teste no alvo da curva; com ela em outra altura os valores absolutos mudam, mas a comparação não.',b6:'B medido só até C6; acima disso o B é extrapolado. ',hfw:'Parcial acima de 6 kHz: batimento difícil de ouvir, use a foto do sinal no app. ',noear:'A nota para ouvir fica acima do C8 e não aparece no teclado. '},
+en:{h1:'Octave test keyboard',lang:'Language',intro:'Click any key to use it as the lower note (N1). The table recalculates the octave, fourth and fifth tests with the measured B and the target curve of your piano testev411. Click a row to see on the keyboard the check note, the tested notes and the note you should listen to.',n1l:'Selected N1:',dn:'◀ semitone',up:'semitone ▶',oc:'octave ▲',od:'octave ▼',lnt:'check note',lear:'note to listen to',h_t:'Test',h_n:'Level',h_cp:'Listen (note · Hz)',h_nt:'Check note',h_x:'Interval X',h_y:'Interval Y',h_bx:'Beat X',h_by:'Beat Y',h_r:'Result',
+ oit:'Octave',qua:'Fourth',qui:'Fifth',M:'major',m:'minor',larga:'wide',estreita:'narrow',pura:'pure',hfr:'too high',out:'off the keyboard (the check note or the upper note goes past A0–C8)',pnt:'Play CN + X',pny:'Play CN + Y',hint:'Beats in bps (Hz). X lower than Y: wide. X higher than Y: narrow.',tocando:(a,b)=>`Playing check note ${a} with ${b} (5 s). Listen for the beat at the note marked with the ear.`,
+ rule:'Rule: play the check note with X, then with Y. Both beats happen at the same partial of the check note, which sounds at the pitch marked with the ear. The slower one is closer to it. X slower than Y: the tested interval is wide (upper note above pure). X faster: narrow. Equal: pure. The numbers assume the check note at the curve target; with it at another pitch the absolute values change, but the comparison does not.',b6:'B measured only up to C6; above that it is extrapolated. ',hfw:'Partial above 6 kHz: beat hard to hear, use the signal photo in the app. ',noear:'The note to listen to is above C8 and is not on the keyboard. '},
+es:{h1:'Teclado de pruebas de octava',lang:'Idioma',intro:'Haga clic en cualquier tecla para usarla como nota grave (N1). La tabla recalcula las pruebas de octava, cuarta y quinta con el B medido y la curva objetivo de su piano testev411. Haga clic en una fila para ver en el teclado la nota de prueba, las notas probadas y la nota que debe escuchar.',n1l:'N1 elegida:',dn:'◀ semitono',up:'semitono ▶',oc:'octava ▲',od:'octava ▼',lnt:'nota de prueba',lear:'nota para escuchar',h_t:'Prueba',h_n:'Nivel',h_cp:'Escuchar (nota · Hz)',h_nt:'Nota de prueba',h_x:'Intervalo X',h_y:'Intervalo Y',h_bx:'Bat. X',h_by:'Bat. Y',h_r:'Resultado',
+ oit:'Octava',qua:'Cuarta',qui:'Quinta',M:'mayor',m:'menor',larga:'ancha',estreita:'estrecha',pura:'pura',hfr:'demasiado agudo',out:'fuera del teclado (la nota de prueba o la nota aguda pasa de A0–C8)',pnt:'Oír NP + X',pny:'Oír NP + Y',hint:'Batidos en bps (Hz). X menor que Y: ancha. X mayor que Y: estrecha.',tocando:(a,b)=>`Tocando nota de prueba ${a} con ${b} (5 s). Escuche el batido en la nota marcada con la oreja.`,
+ rule:'Regla: toque la nota de prueba con X y luego con Y. Los dos batidos ocurren en el mismo parcial de la nota de prueba, que suena en la altura marcada con la oreja. El más lento está más cerca de ella. X más lento que Y: el intervalo probado está ancho (nota aguda por encima de lo puro). X más rápido: estrecho. Iguales: puro. Los números suponen la nota de prueba en el objetivo de la curva; con ella en otra altura los valores absolutos cambian, pero la comparación no.',b6:'B medido solo hasta C6; por encima se extrapola. ',hfw:'Parcial por encima de 6 kHz: batido difícil de oír, use la foto de la señal en la app. ',noear:'La nota para escuchar está por encima de C8 y no aparece en el teclado. '}};
+L.pt.ord='ª';L.es.ord='ª';L.en.ord='';
+let lg='pt';try{const s=localStorage.getItem('lg');if(s&&L[s])lg=s;else{const n=(navigator.language||'pt').slice(0,2);if(L[n])lg=n}}catch(e){}
+const T_=k=>L[lg][k];
+const name=m=>SOL[lg][m%12]+(Math.floor(m/12)-1);
+const has=m=>m>=21&&m<=108;
+const F1=m=>D[m-21][0],B=m=>D[m-21][1];
+const P=(m,k)=>k*F1(m)*Math.pow(2,B(m)*(k*k-1)/1200);
+const nearest=h=>Math.round(69+12*Math.log2(h/440));
+const iv=(n,q)=>{const l=L[lg];const nn=lg==='en'?n+(n===3?'rd':n===10?'th':n===6?'th':'th'):n+'ª';return lg==='en'?`${l[q]} ${nn}`:`${nn} ${l[q]}`};
+// teste: tipo, nível, N2 em semitons, NT relativo a N1, kX, kY, intervalo X [n,q], intervalo Y [n,q]
+const T=[
+ ['oit','2:1',12,-16,2,1,[10,'M'],[17,'M']],
+ ['oit','4:2',12,-4,4,2,[3,'M'],[10,'M']],
+ ['oit','6:3',12,3,6,3,[3,'m'],[6,'M']],
+ ['oit','8:4',12,8,8,4,[6,'m'],[3,'M']],
+ ['qua','4:3',5,-4,4,3,[3,'M'],[6,'M']],
+ ['qua','8:6',5,8,8,6,[6,'m'],[3,'m']],
+ ['qui','3:2',7,-9,3,2,[6,'M'],[10,'M']],
+ ['qui','6:4',7,3,6,4,[3,'m'],[3,'M']]
+];
+let n1=57,sel=1,ctx=null;
+const kb=document.getElementById('kb'),tb=document.getElementById('tb');
+const WK=22,BK=14;
+(function build(){let x=0;for(let m=21;m<=108;m++){const bl=[1,3,6,8,10].includes(m%12);const d=document.createElement('div');d.dataset.m=m;d.tabIndex=0;d.setAttribute('role','button');
+ if(bl){d.className='b';d.style.left=(x-BK/2)+'px'}else{d.className='w';d.style.left=x+'px';x+=WK}
+ d.onclick=()=>{n1=m;draw()};d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n1=m;draw()}};kb.appendChild(d)}
+ kb.style.width=x+'px'})();
+function res(t){const[,,s2,sc,kx,ky]=t;const n2=n1+s2,c=n1+sc;if(![n1,n2,c].every(has))return null;
+ const cp=P(n1,kx),ref=P(c,5);const bx=Math.abs(cp-ref),by=Math.abs(P(n2,ky)-ref),d=bx-by;
+ if(cp>6000)return{n2,c,cp,bx,by,d,hf:true};
+ return{n2,c,cp,bx,by,d,r:Math.abs(d)<0.05?'pura':d<0?'larga':'estreita'}}
+const EAR='<svg viewBox="0 0 24 24"><use href="#ear"/></svg>';
+function tags(){kb.querySelectorAll('.tag,.ear').forEach(e=>e.remove());kb.querySelectorAll('.w').forEach(e=>{e.firstChild&&e.firstChild.nodeType===3&&e.removeChild(e.firstChild)});
+ kb.querySelectorAll('.w').forEach(e=>{if(e.dataset.m%12===0)e.insertBefore(document.createTextNode(name(+e.dataset.m)),e.firstChild)});
+ kb.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));
+ const t=T[sel],r=res(t);const add=(m,txt,col)=>{const e=kb.querySelector(`[data-m="${m}"]`);if(!e)return;const g=document.createElement('span');g.className='tag';g.style.background=col;g.textContent=txt;e.appendChild(g)};
+ kb.querySelector(`[data-m="${n1}"]`).classList.add('sel');
+ if(r){add(r.c,'NT','var(--cn)');add(n1,'X','var(--x)');add(r.n2,'Y','var(--y)');
+  const cm=nearest(r.cp),e=has(cm)&&kb.querySelector(`[data-m="${cm}"]`);if(e&&!r.hf){const s=document.createElement('span');s.className='ear';s.innerHTML=EAR;e.appendChild(s)}}else add(n1,'N1','var(--acc)')}
+function draw(){const l=L[lg];document.documentElement.lang=lg;document.title=l.h1;
+ document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=l[e.dataset.i]});
+ document.getElementById('px').textContent=l.pnt;document.getElementById('py').textContent=l.pny;
+ if(!ctx||!document.getElementById('msg').dataset.p)document.getElementById('msg').textContent=l.hint;
+ document.getElementById('n1').textContent=name(n1);document.getElementById('n1hz').textContent=F1(n1).toFixed(2)+' Hz · B '+B(n1).toFixed(2)+' ¢';
+ tb.innerHTML='';let hf=false,ne=false;
+ T.forEach((t,i)=>{const r=res(t),tr=document.createElement('tr');tr.tabIndex=0;if(i===sel)tr.className='on';
+  const nm=l[t[0]]+' '+name(n1)+'–'+(has(n1+t[2])?name(n1+t[2]):'?');
+  if(!r){tr.innerHTML=`<td>${nm}</td><td>${t[1]}</td><td colspan="7" class="r-na">${l.out}</td><td class="r-na">—</td>`}
+  else{const cm=nearest(r.cp);if(r.hf)hf=true;if(!has(cm))ne=true;
+   tr.innerHTML=`<td>${nm}</td><td>${t[1]}</td><td><span class="ei">${EAR}</span>${has(cm)?name(cm):'—'} · ${r.cp.toFixed(1)}</td><td>${name(r.c)}</td><td>${name(n1)} ${iv(...t[6])}</td><td>${name(r.n2)} ${iv(...t[7])}</td><td>${r.bx.toFixed(2)}</td><td>${r.by.toFixed(2)}</td><td>${(r.d>0?'+':'')+r.d.toFixed(2)}</td><td class="${r.hf?'r-na':'r-'+r.r}">${r.hf?l.hfr:l[r.r]}</td>`}
+  tr.onclick=()=>{sel=i;document.getElementById('msg').dataset.p='';draw()};tr.onkeydown=e=>{if(e.key==='Enter'){sel=i;draw()}};tb.appendChild(tr)});
+ tags();
+ const w=document.getElementById('wrap'),e=kb.querySelector(`[data-m="${n1}"]`);w.scrollTo({left:Math.max(0,e.offsetLeft-w.clientWidth/2),behavior:'smooth'});
+ document.getElementById('aviso').textContent=(n1>=84?l.b6:'')+(hf?l.hfw:'')+(ne?l.noear:'')}
+function tom(f,t0,dur,g){const o=ctx.createOscillator(),a=ctx.createGain();o.frequency.value=f;o.type='sine';a.gain.setValueAtTime(0,t0);a.gain.linearRampToValueAtTime(g,t0+.02);a.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(a).connect(ctx.destination);o.start(t0);o.stop(t0+dur+.05)}
+function nota(m,t0,dur){for(let k=1;k<=8;k++){const f=P(m,k);if(f<8000)tom(f,t0,dur,.12/k)}}
+function ouvir(w){const r=res(T[sel]);if(!r||r.hf)return;ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();const t0=ctx.currentTime+.05;
+ nota(r.c,t0,5);nota(w==='x'?n1:r.n2,t0,5);const m=document.getElementById('msg');m.textContent=T_('tocando')(name(r.c),name(w==='x'?n1:r.n2));m.dataset.p='1'}
+document.getElementById('px').onclick=()=>ouvir('x');document.getElementById('py').onclick=()=>ouvir('y');
+const mv=d=>{n1=Math.min(108,Math.max(21,n1+d));draw()};
+document.getElementById('dn').onclick=()=>mv(-1);document.getElementById('up').onclick=()=>mv(1);document.getElementById('oc').onclick=()=>mv(12);document.getElementById('od').onclick=()=>mv(-12);
+const lgSel=document.getElementById('lg');lgSel.value=lg;lgSel.onchange=()=>{lg=lgSel.value;try{localStorage.setItem('lg',lg)}catch(e){}document.getElementById('msg').dataset.p='';draw()};
+draw();
+</script>
+
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body></html>

@@ -1,0 +1,15 @@
+{
+  "name": "Teclado de testes de oitava",
+  "short_name": "Teste de oitava",
+  "description": "Testes de oitava, quarta e quinta pelos batimentos, com o B do seu piano.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#12171d",
+  "theme_color": "#1f5fa8",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
